@@ -37,7 +37,7 @@ import {
 } from "lucide-react";
 import { site, type ServiceOption } from "@/data/site";
 import { trackBookClick, trackCall, trackWhatsApp } from "@/lib/analytics";
-import { phoneHref, whatsappBookingHref, whatsappHref } from "@/lib/constants";
+import { phoneHref, whatsappBookingHref, whatsappHref, whatsappMobileBookingHref } from "@/lib/constants";
 import { bookingSchema, type BookingFormInput, type BookingInput } from "@/lib/schema";
 
 const HeroScene = dynamic(() => import("@/components/three/HeroScene"), {
@@ -504,7 +504,7 @@ export default function Landing() {
         <FinalCTA onBook={() => bookOnWhatsApp("final_cta")} />
       </MainLayout>
       <div className={`mobile-booking-bar${showStickyBooking ? " is-visible" : ""}`}>
-        <PrimaryButton onClick={openBooking}>{site.hero.primaryAction}<ArrowRight size={17} /></PrimaryButton>
+        <a className="button button-primary" href={whatsappMobileBookingHref()} target="_blank" rel="noopener noreferrer" aria-label={site.hero.primaryAction} data-cursor="book" onClick={() => { trackBookClick(); trackWhatsApp("mobile_sticky_booking"); }}>{site.hero.primaryAction}<ArrowRight size={17} aria-hidden="true" /></a>
       </div>
       <div className={`floating-contact${showStickyBooking ? " is-raised" : ""}`}>
         <motion.a className="floating-contact-button floating-contact-call glass" href={phoneHref} aria-label={site.accessibility.phone} onClick={trackCall} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .75, type: "spring", stiffness: 340, damping: 22 }}><Phone size={20} fill="currentColor" /></motion.a>
