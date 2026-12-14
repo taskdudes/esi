@@ -37,7 +37,7 @@ import {
 } from "lucide-react";
 import { site, type ServiceOption } from "@/data/site";
 import { trackBookClick, trackCall, trackWhatsApp } from "@/lib/analytics";
-import { phoneHref, whatsappHref } from "@/lib/constants";
+import { phoneHref, whatsappBookingHref, whatsappHref } from "@/lib/constants";
 import { bookingSchema, type BookingFormInput, type BookingInput } from "@/lib/schema";
 
 const HeroScene = dynamic(() => import("@/components/three/HeroScene"), {
@@ -389,7 +389,7 @@ function FAQ() {
             <SectionLabel>{site.faqIntro.eyebrow}</SectionLabel>
             <h2>{site.faqIntro.title}</h2>
             <p>{site.faqIntro.description}</p>
-            <a href={phoneHref} className="faq-contact" onClick={trackCall}><Phone size={16} />{site.phone}</a>
+            {/* <a href={phoneHref} className="faq-contact" onClick={trackCall}><Phone size={16} />{site.phone}</a> */}
           </div>
           <div className="faq-help"><strong>{site.faqIntro.helpTitle}</strong><span>{site.faqIntro.helpDescription}</span><a href={phoneHref} onClick={trackCall}><Phone size={15} />{site.phone}</a></div>
         </aside>
@@ -597,14 +597,22 @@ export default function Landing() {
     setBookingOpen(true);
   };
 
+  const bookOnWhatsApp = (source: string, service?: ServiceOption) => {
+    trackBookClick();
+    trackWhatsApp(source);
+    window.open(whatsappBookingHref(service), "_blank", "noopener,noreferrer");
+  };
+
+  const bookOfferOnWhatsApp = (service: ServiceOption) => bookOnWhatsApp("offer_card", service);
+
   return (
     <>
       <Header />
       <main id="main-content" ref={mainRef}>
         <LandingEffects scope={mainRef} />
-        <Hero onBook={openBooking} heroRef={heroRef} />
+        <Hero onBook={() => bookOnWhatsApp("hero_cta")} heroRef={heroRef} />
         <TrustStrip />
-        <Offers onBook={openBooking} />
+        <Offers onBook={bookOfferOnWhatsApp} />
         <Services />
         <ServiceMarquee />
         <Maintenance />
@@ -612,7 +620,7 @@ export default function Landing() {
         <Reviews />
         <FAQ />
         <ServiceCoverage />
-        <FinalCTA onBook={openBooking} />
+        <FinalCTA onBook={() => bookOnWhatsApp("final_cta")} />
       </main>
       <Footer />
       <div className={`mobile-booking-bar${showStickyBooking ? " is-visible" : ""}`}>
