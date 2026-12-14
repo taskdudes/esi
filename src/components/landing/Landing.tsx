@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { AnimatePresence, motion, useMotionValue, useMotionValueEvent, useScroll, useSpring } from "motion/react";
 import { GlassCard } from "@/components/ui/GlassCard";
+import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { ServiceCoverage } from "@/components/sections/ServiceCoverage/ServiceCoverage";
 import { LandingEffects } from "@/components/landing/LandingEffects";
 import { useLenis } from "@/components/providers/SmoothScrollProvider";
@@ -34,7 +35,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { site } from "@/data/site";
+import { site, type ServiceOption } from "@/data/site";
 import { trackBookClick, trackCall, trackWhatsApp } from "@/lib/analytics";
 import { phoneHref, whatsappHref } from "@/lib/constants";
 import { bookingSchema, type BookingFormInput, type BookingInput } from "@/lib/schema";
@@ -64,10 +65,10 @@ const iconMap = {
   check: ShieldCheck,
 };
 
-function BrandMark({ footer = false }: { footer?: boolean }) {
+function BrandMark({ footer = false, eager = false }: { footer?: boolean; eager?: boolean }) {
   return (
     <a className={`brand-mark${footer ? " brand-mark--light" : ""}`} href="#home" aria-label={site.accessibility.logo}>
-      <Image className="brand-image" src="/images/EAS-Logo.png" width={2000} height={500} alt="" aria-hidden="true" />
+      <Image className="brand-image" src="/images/EAS-Logo.png" width={4167} height={1779} alt="" aria-hidden="true" loading={eager ? "eager" : undefined} fetchPriority={eager ? "high" : undefined} />
     </a>
   );
 }
@@ -122,7 +123,7 @@ function Header() {
   return (
     <header className={`site-header${scrolled ? " is-scrolled" : ""}`}>
       <div className="header-inner wrap">
-        <BrandMark />
+        <BrandMark eager />
         <nav className="desktop-nav" aria-label={site.navigationLabels.main}>
           {site.navigation.map((item) => "children" in item ? (
             <div className="nav-dropdown" key={item.href}>
@@ -143,8 +144,8 @@ function Header() {
         </nav>
         <div className="header-actions">
           <a className="header-phone" href={phoneHref} onClick={trackCall}><Phone size={16} fill="currentColor" /><span>{site.phone}</span></a>
-          <a className="whatsapp-button" href={whatsappHref} target="_blank" rel="noreferrer" aria-label={site.accessibility.whatsapp} onClick={trackWhatsApp}>
-            <span className="whatsapp-glyph" aria-hidden="true">◉</span>
+          <a className="whatsapp-button" href={whatsappHref} target="_blank" rel="noreferrer" aria-label={site.accessibility.whatsapp} title={site.accessibility.whatsapp} onClick={trackWhatsApp}>
+            <WhatsAppIcon className="whatsapp-icon" />
           </a>
           <button className="menu-trigger" type="button" aria-label={site.accessibility.openMenu} onClick={openMenu}><Menu size={24} /></button>
         </div>
@@ -211,14 +212,13 @@ function ServiceMarquee() {
   </section>;
 }
 
-function OfferArtwork({ kind }: { kind: string }) {
-  if (kind === "install") return <div className="mini-ac mini-ac--angle"><span /><i /></div>;
-  if (kind === "tools") return <div className="offer-tools"><div className="mini-ac"><span /><i /></div><Wrench size={42} /></div>;
-  if (kind === "gauge") return <div className="gauge-art"><div><span>72</span></div><div><span>124</span></div><i /><i /></div>;
-  return <div className="mini-ac"><span /><i /></div>;
+function OfferArtwork({ src, alt }: { src: string; alt: string }) {
+  const isLcpImage = src === "/images/AC.png";
+
+  return <Image className="offer-image" src={src} fill sizes="(max-width: 600px) 100vw, (max-width: 1023px) 50vw, 33vw" alt={alt} loading={isLcpImage ? "eager" : undefined} fetchPriority={isLcpImage ? "high" : undefined} />;
 }
 
-function Offers({ onBook }: { onBook: () => void }) {
+function Offers({ onBook }: { onBook: (service: ServiceOption) => void }) {
   return (
     <section className="content-section offers-section" id="packages">
       <div className="wrap section-stack">
@@ -232,14 +232,12 @@ function Offers({ onBook }: { onBook: () => void }) {
         </div>
         <div className="offer-grid">
           {site.offers.map((offer) => (
-            <article className={`offer-card glass${"featured" in offer && offer.featured ? " offer-card--featured" : ""}`} key={offer.title}>
-              {"featured" in offer && offer.featured && <span className="offer-ribbon">{site.offersIntro.featuredLabel}</span>}
-              <div className={`offer-art offer-art--${offer.icon}`}><OfferArtwork kind={offer.icon} /></div>
+            <article className="offer-card glass" key={offer.title}>
+              <div className="offer-art"><OfferArtwork src={offer.image} alt={offer.imageAlt} /></div>
               <div className="offer-content">
                 <h3>{offer.title}</h3>
                 <p>{offer.description}</p>
-                
-                <PrimaryButton className="button-card" onClick={onBook}>{site.offersIntro.bookAction}<ArrowRight size={16} /></PrimaryButton>
+                <PrimaryButton className="button-card" onClick={() => onBook(offer.title)}>{site.offersIntro.bookAction}<ArrowRight size={16} /></PrimaryButton>
               </div>
             </article>
           ))}
@@ -253,7 +251,7 @@ const serviceImageSources: Record<string, string> = {
   ac: "/images/AC.png",
   fridge: "/images/Refrigerator.png",
   washer: "/images/Washing-Machine.png",
-  geyser: "/images/Geyser.png",
+  geyser: "/images/Geyser-EAS.png",
 };
 
 function ServiceArtwork({ icon }: { icon: string }) {
@@ -432,7 +430,7 @@ function FinalCTA({ onBook }: { onBook: () => void }) {
         <div className="cta-actions">
           <PrimaryButton className="button-cta" onClick={onBook}>{site.cta.action}<ArrowRight size={19} /></PrimaryButton>
           <a className="cta-round cta-call" href={phoneHref} aria-label={site.cta.callLabel} onClick={trackCall}><Phone size={21} fill="currentColor" /></a>
-          <a className="cta-round cta-whatsapp" href={whatsappHref} target="_blank" rel="noreferrer" aria-label={site.cta.whatsappLabel} onClick={trackWhatsApp}><span aria-hidden="true">◉</span></a>
+          <a className="cta-round cta-whatsapp" href={whatsappHref} target="_blank" rel="noreferrer" aria-label={site.cta.whatsappLabel} title={site.cta.whatsappLabel} onClick={trackWhatsApp}><WhatsAppIcon className="whatsapp-icon" /></a>
         </div>
       </div>
     </section>
@@ -446,14 +444,14 @@ function Footer() {
         <div className="footer-brand"><BrandMark footer /><p>{site.footer.description}</p><span className="footer-area"><MapPin size={15} />{site.area}</span></div>
         <div className="footer-column"><h3>{site.footer.quickLinks}</h3>{site.navigation.filter((item) => !("children" in item)).slice(0, 5).map((item) => <a href={item.href} key={item.href}>{item.label}</a>)}</div>
         <div className="footer-column"><h3>{site.footer.servicesTitle}</h3>{site.services.map((service) => <a href="#services" key={service.title}>{service.title}</a>)}</div>
-        <div className="footer-column footer-contact"><h3><a href="#coverage">{site.footer.contactTitle}</a></h3><a href={phoneHref} onClick={trackCall}><Phone size={16} />{site.phone}</a><a href={whatsappHref} target="_blank" rel="noreferrer" onClick={trackWhatsApp}><span className="footer-chat" aria-hidden="true">◉</span>WhatsApp</a><span><MapPin size={16} />{site.area}</span></div>
+        <div className="footer-column footer-contact"><h3><a href="#coverage">{site.footer.contactTitle}</a></h3><a href={phoneHref} onClick={trackCall}><Phone size={16} />{site.phone}</a><a href={whatsappHref} target="_blank" rel="noreferrer" title={site.accessibility.whatsapp} onClick={trackWhatsApp}><WhatsAppIcon className="whatsapp-icon footer-chat" />WhatsApp</a><span><MapPin size={16} />{site.area}</span></div>
       </div>
       <div className="wrap footer-bottom"><span>© {new Date().getFullYear()} {site.footer.copyright}</span><span>{site.footer.serviceAreaLabel}: {site.area}</span></div>
     </footer>
   );
 }
 
-function BookingDialog({ onClose }: { onClose: () => void }) {
+function BookingDialog({ onClose, initialService }: { onClose: () => void; initialService: ServiceOption | "" }) {
   const { motionTier } = useLenis();
   const prefersReducedMotion = motionTier !== "full";
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -462,7 +460,7 @@ function BookingDialog({ onClose }: { onClose: () => void }) {
   const [minimumDate, setMinimumDate] = useState("");
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<BookingFormInput, unknown, BookingInput>({
     resolver: zodResolver(bookingSchema),
-    defaultValues: { name: "", phone: "", service: "", date: "", time: "", address: "", notes: "" },
+    defaultValues: { name: "", phone: "", service: initialService, date: "", time: "", address: "", notes: "" },
   });
 
   useEffect(() => {
@@ -567,6 +565,7 @@ function CustomCursor() {
 
 export default function Landing() {
   const [bookingOpen, setBookingOpen] = useState(false);
+  const [bookingService, setBookingService] = useState<ServiceOption | "">("");
   const [showStickyBooking, setShowStickyBooking] = useState(false);
   const heroRef = useRef<HTMLElement>(null);
   const mainRef = useRef<HTMLElement>(null);
@@ -592,8 +591,9 @@ export default function Landing() {
     return () => document.removeEventListener("click", handleAnchor);
   }, [scrollTo]);
 
-  const openBooking = () => {
+  const openBooking = (service?: ServiceOption) => {
     trackBookClick();
+    setBookingService(service ?? "");
     setBookingOpen(true);
   };
 
@@ -620,11 +620,11 @@ export default function Landing() {
       </div>
       <div className={`floating-contact${showStickyBooking ? " is-raised" : ""}`}>
         <motion.a className="floating-contact-button floating-contact-call glass" href={phoneHref} aria-label={site.accessibility.phone} onClick={trackCall} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .75, type: "spring", stiffness: 340, damping: 22 }}><Phone size={20} fill="currentColor" /></motion.a>
-        <motion.a className="floating-contact-button floating-contact-whatsapp glass" href={whatsappHref} target="_blank" rel="noreferrer" aria-label={site.accessibility.whatsapp} onClick={trackWhatsApp} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .9, type: "spring", stiffness: 340, damping: 22 }}><span aria-hidden="true">◉</span></motion.a>
+        <motion.a className="floating-contact-button floating-contact-whatsapp glass" href={whatsappHref} target="_blank" rel="noreferrer" aria-label={site.accessibility.whatsapp} title={site.accessibility.whatsapp} onClick={trackWhatsApp} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .9, type: "spring", stiffness: 340, damping: 22 }}><WhatsAppIcon className="whatsapp-icon" /></motion.a>
       </div>
       <BackToTop />
       <CustomCursor />
-      {bookingOpen && <BookingDialog onClose={() => setBookingOpen(false)} />}
+      {bookingOpen && <BookingDialog initialService={bookingService} onClose={() => setBookingOpen(false)} />}
     </>
   );
 }

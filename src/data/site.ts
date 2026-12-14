@@ -75,7 +75,6 @@ export const site = {
     title: "Transparent Service Charges in Hyderabad",
     description: "Professional service at fair and upfront pricing with no hidden costs.",
     action: "View All Packages",
-    featuredLabel: "Most Booked",
     bookAction: "Book Service",
   },
   reviewsRatingLabel: "5 out of 5 stars",
@@ -87,10 +86,12 @@ export const site = {
     serviceBenefits: "Service benefits",
   },
   offers: [
-    { title: "AC Service", description: "General service, cleaning & performance check", icon: "wind", featured: true },
-    { title: "AC Installation", description: "Professional & safe installation",  icon: "install" },
-    { title: "AC Uninstall + Install", description: "Remove, shift and reinstall your AC",  icon: "tools" },
-    { title: "AC Gas Filling", description: "Refill refrigerant & leak check",   icon: "gauge" },
+    { title: "AC Installation, Repair & Maintenance", description: "Professional AC installation, servicing, repair and maintenance.", image: "/images/AC.png", imageAlt: "Modern split air conditioner" },
+    { title: "Advanced Copper Piping Solutions", description: "Reliable and professional copper piping installation for air conditioning systems.", image: "/images/Advanced-Copper-Piping-Solutions.png", imageAlt: "Copper piping and fittings for air conditioning systems" },
+    { title: "Refrigerator Repair & Maintenance", description: "Expert refrigerator troubleshooting, cooling repairs and regular maintenance.", image: "/images/Refrigerator.png", imageAlt: "Modern refrigerator" },
+    { title: "Washing Machine Repair & Servicing", description: "Professional washing machine repair, servicing and maintenance for all major models.", image: "/images/Washing-Machine.png", imageAlt: "Front-load washing machine" },
+    { title: "Geyser Installation & Repair", description: "Safe geyser installation, troubleshooting and repair services.", image: "/images/Geyser-EAS.png", imageAlt: "Home water geyser" },
+    { title: "LPG Gas Pipeline Installation", description: "Professional LPG gas pipeline installation for residential and commercial properties.", image: "/images/LPG-Gas-Pipeline.png", imageAlt: "Installed LPG gas pipeline with safety valve and regulator" },
   ],
   servicesIntro: {
     eyebrow: "Our Services",
@@ -213,7 +214,7 @@ export const site = {
       time: "Choose a preferred time.",
       address: "Enter your address or locality.",
     },
-    serviceOptions: ["AC Service", "AC Installation", "AC Uninstall + Install", "AC Gas Filling", "Refrigerator", "Washing Machine", "Geyser", "Other appliance service"],
+    serviceOptions: ["AC Installation, Repair & Maintenance", "Advanced Copper Piping Solutions", "Refrigerator Repair & Maintenance", "Washing Machine Repair & Servicing", "Geyser Installation & Repair", "LPG Gas Pipeline Installation"],
     timeOptions: ["Morning (9 AM – 12 PM)", "Afternoon (12 PM – 3 PM)", "Evening (3 PM – 7 PM)"],
   },
   accessibility: {

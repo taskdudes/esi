@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { LoaderCircle, MapPin } from "lucide-react";
+import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { site } from "@/data/site";
 import { useLenis } from "@/components/providers/SmoothScrollProvider";
 import { trackWhatsApp } from "@/lib/analytics";
@@ -44,10 +45,10 @@ export function WhatsAppLocationCard() {
   };
 
   return <aside className="coverage-whatsapp-card">
-    <div className="coverage-whatsapp-heading"><span className="coverage-whatsapp-badge" aria-hidden="true">◉</span><h3>{whatsapp.title}</h3></div>
+    <div className="coverage-whatsapp-heading"><span className="coverage-whatsapp-badge" aria-hidden="true"><WhatsAppIcon className="whatsapp-icon" /></span><h3>{whatsapp.title}</h3></div>
     <p>{whatsapp.body}</p>
-    <a className="coverage-whatsapp-button" href={buildWhatsAppUrl(whatsapp.message)} target="_blank" rel="noopener noreferrer" onClick={() => trackWhatsApp("coverage")}>
-      <span aria-hidden="true">◉</span>{whatsapp.button}
+    <a className="coverage-whatsapp-button" href={buildWhatsAppUrl(whatsapp.message)} target="_blank" rel="noopener noreferrer" aria-label={site.accessibility.whatsapp} title={site.accessibility.whatsapp} onClick={() => trackWhatsApp("coverage")}>
+      <WhatsAppIcon className="whatsapp-icon" />{whatsapp.button}
     </a>
     <button className="coverage-location-button" type="button" onClick={shareCurrentLocation} disabled={locating}>
       <AnimatePresence mode="wait" initial={false}>

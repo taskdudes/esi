@@ -3,6 +3,7 @@
 import { useRef, useState, type KeyboardEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, Check, ChevronDown, Mail, Phone, Clock3 } from "lucide-react";
+import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { OFFICE, site } from "@/data/site";
 import { useLenis } from "@/components/providers/SmoothScrollProvider";
 import { trackCall, trackDirections, trackWhatsApp } from "@/lib/analytics";
@@ -86,7 +87,7 @@ export function CoverageAccordion() {
             </div>}
             {item.id === "contact" && <div className="coverage-contact-content">
               <a href={OFFICE.phoneHref} onClick={() => trackCall("coverage")}><Phone size={16} />{OFFICE.phone}</a>
-              <a href={buildWhatsAppUrl(site.coverage.whatsapp.message)} target="_blank" rel="noopener noreferrer" onClick={() => trackWhatsApp("coverage")}><span className="coverage-whatsapp-icon" aria-hidden="true">◉</span>WhatsApp</a>
+              <a href={buildWhatsAppUrl(site.coverage.whatsapp.message)} target="_blank" rel="noopener noreferrer" aria-label={site.accessibility.whatsapp} title={site.accessibility.whatsapp} onClick={() => trackWhatsApp("coverage")}><WhatsAppIcon className="whatsapp-icon coverage-whatsapp-icon" />WhatsApp</a>
               {OFFICE.email && <a href={`mailto:${OFFICE.email}`}><Mail size={16} />{OFFICE.email}</a>}
               {OFFICE.responseTime && <p>{OFFICE.responseTime}</p>}
             </div>}
