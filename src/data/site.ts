@@ -87,10 +87,10 @@ export const site = {
     serviceBenefits: "Service benefits",
   },
   offers: [
-    { title: "AC Service", description: "General service, cleaning & performance check", price: "₹499", unit: "Per AC", icon: "wind", featured: true },
-    { title: "AC Installation", description: "Professional & safe installation", price: "₹999", unit: "Starting from", icon: "install" },
-    { title: "AC Uninstall + Install", description: "Remove, shift and reinstall your AC", price: "₹1,499", unit: "Per AC", icon: "tools" },
-    { title: "AC Gas Filling", description: "Refill refrigerant & leak check", price: "₹2,500", unit: "Up to 1.5 Ton", icon: "gauge" },
+    { title: "AC Service", description: "General service, cleaning & performance check", icon: "wind", featured: true },
+    { title: "AC Installation", description: "Professional & safe installation",  icon: "install" },
+    { title: "AC Uninstall + Install", description: "Remove, shift and reinstall your AC",  icon: "tools" },
+    { title: "AC Gas Filling", description: "Refill refrigerant & leak check",   icon: "gauge" },
   ],
   servicesIntro: {
     eyebrow: "Our Services",

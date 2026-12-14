@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { AnimatePresence, motion, useMotionValue, useMotionValueEvent, useScroll, useSpring } from "motion/react";
 import { GlassCard } from "@/components/ui/GlassCard";
@@ -66,8 +67,7 @@ const iconMap = {
 function BrandMark({ footer = false }: { footer?: boolean }) {
   return (
     <a className={`brand-mark${footer ? " brand-mark--light" : ""}`} href="#home" aria-label={site.accessibility.logo}>
-      <span className="brand-symbol" aria-hidden="true"><Wind size={25} strokeWidth={2.8} /></span>
-      <span className="brand-copy"><strong>{site.brand.split(" ")[0]}</strong><em>{site.brand.split(" ").slice(1).join(" ")}</em></span>
+      <Image className="brand-image" src="/images/EAS-Logo.png" width={2000} height={500} alt="" aria-hidden="true" />
     </a>
   );
 }
@@ -238,8 +238,7 @@ function Offers({ onBook }: { onBook: () => void }) {
               <div className="offer-content">
                 <h3>{offer.title}</h3>
                 <p>{offer.description}</p>
-                <strong className="offer-price">{offer.price}</strong>
-                <small className="offer-unit">{offer.unit}</small>
+                
                 <PrimaryButton className="button-card" onClick={onBook}>{site.offersIntro.bookAction}<ArrowRight size={16} /></PrimaryButton>
               </div>
             </article>
@@ -250,11 +249,15 @@ function Offers({ onBook }: { onBook: () => void }) {
   );
 }
 
+const serviceImageSources: Record<string, string> = {
+  ac: "/images/AC.png",
+  fridge: "/images/Refrigerator.png",
+  washer: "/images/Washing-Machine.png",
+  geyser: "/images/Geyser.png",
+};
+
 function ServiceArtwork({ icon }: { icon: string }) {
-  if (icon === "fridge") return <div className="appliance appliance-fridge"><span /><i /><b /></div>;
-  if (icon === "washer") return <div className="appliance appliance-washer"><span /><i /><b /></div>;
-  if (icon === "geyser") return <div className="appliance appliance-geyser"><span /><i /><b /></div>;
-  return <div className="appliance appliance-ac"><span /><i /><b /></div>;
+  return <Image className="service-image" src={serviceImageSources[icon] ?? serviceImageSources.ac} fill sizes="(max-width: 600px) 100vw, (max-width: 900px) 50vw, 33vw" alt="" aria-hidden="true" />;
 }
 
 function Services() {
