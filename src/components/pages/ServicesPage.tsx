@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { CalendarCheck2, CircleDollarSign, Headset, Phone, Wrench } from "lucide-react";
+import { ArrowRight, CalendarCheck2, CircleDollarSign, Headset, Phone, Wrench } from "lucide-react";
 import { site } from "@/data/site";
 import { phoneHref, whatsappBookingHref } from "@/lib/constants";
 import { serviceSectionId } from "@/lib/navigation";
@@ -97,7 +97,7 @@ export default function ServicesPage() {
                     {service.tags.map((tag) => <li key={tag}>{tag}</li>)}
                   </ul>
                   <div className="services-catalog-actions">
-                    <a className="button button-primary" href={whatsappBookingHref(service.offer.title)} target="_blank" rel="noreferrer">Book Service</a>
+                    <a className="button button-primary" href={whatsappBookingHref(service.offer.title)} target="_blank" rel="noreferrer">Book Service<ArrowRight size={16} aria-hidden="true" /></a>
                     <a className="services-card-call" href={phoneHref} aria-label={`Call Expert Air Systems about ${service.title}`}><Phone size={15} aria-hidden="true" />Call</a>
                   </div>
                 </div>

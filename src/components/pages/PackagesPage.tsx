@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { CircleDollarSign, MessageCircle, ShieldCheck, Wrench } from "lucide-react";
+import { ArrowRight, CircleDollarSign, MessageCircle, Phone, ShieldCheck, Wrench } from "lucide-react";
 import { site } from "@/data/site";
 import { phoneHref, whatsappBookingHref } from "@/lib/constants";
 
@@ -84,7 +84,10 @@ export default function PackagesPage() {
                 <div className="package-card-body">
                   <h3>{service.title}</h3>
                   <p>{service.offer.description}</p>
-                  <a className="button button-primary" href={whatsappBookingHref(service.service)} target="_blank" rel="noreferrer">Book Service</a>
+                  <div className="package-other-actions">
+                    <a className="button button-primary package-other-book" href={whatsappBookingHref(service.service)} target="_blank" rel="noreferrer">Book Service<ArrowRight size={16} aria-hidden="true" /></a>
+                    <a className="package-other-call" href={phoneHref} aria-label={`Call Expert Air Systems about ${service.title}`}><Phone size={15} aria-hidden="true" />Call</a>
+                  </div>
                 </div>
               </article>
             ))}
