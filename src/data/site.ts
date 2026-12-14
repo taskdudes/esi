@@ -42,8 +42,6 @@ export const site = {
     { label: "Services", href: "#services", children: ["AC Services", "Refrigerator", "Washing Machine", "Geyser"] },
     { label: "Packages", href: "#packages" },
     { label: "Why Us", href: "#why-us" },
-    { label: "Reviews", href: "#reviews" },
-    { label: "FAQs", href: "#faqs" },
     { label: "Contact", href: "#coverage" },
   ],
   hero: {
@@ -74,7 +72,6 @@ export const site = {
     eyebrow: "Current Offers",
     title: "Transparent Service Charges in Hyderabad",
     description: "Professional service at fair and upfront pricing with no hidden costs.",
-    action: "View All Packages",
     bookAction: "Book Service",
   },
   reviewsRatingLabel: "5 out of 5 stars",

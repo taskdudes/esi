@@ -3,9 +3,11 @@
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { AnimatePresence, motion, useMotionValue, useMotionValueEvent, useScroll, useSpring } from "motion/react";
+import { AnimatePresence, motion, useMotionValue, useSpring } from "motion/react";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
+import MainLayout from "@/components/layout/MainLayout";
+import { ServicesSection } from "@/components/sections/ServicesSection";
 import { ServiceCoverage } from "@/components/sections/ServiceCoverage/ServiceCoverage";
 import { LandingEffects } from "@/components/landing/LandingEffects";
 import { useLenis } from "@/components/providers/SmoothScrollProvider";
@@ -18,11 +20,9 @@ import {
   ArrowUp,
   BadgePercent,
   CalendarDays,
-  ChevronDown,
   CircleCheck,
   Gauge,
   MapPin,
-  Menu,
   Phone,
   Search,
   ShieldCheck,
@@ -65,14 +65,6 @@ const iconMap = {
   check: ShieldCheck,
 };
 
-function BrandMark({ footer = false, eager = false }: { footer?: boolean; eager?: boolean }) {
-  return (
-    <a className={`brand-mark${footer ? " brand-mark--light" : ""}`} href="#home" aria-label={site.accessibility.logo}>
-      <Image className="brand-image" src="/images/EAS-Logo.png" width={4167} height={1779} alt="" aria-hidden="true" loading={eager ? "eager" : undefined} fetchPriority={eager ? "high" : undefined} />
-    </a>
-  );
-}
-
 function SectionLabel({ children, light = false }: { children: string; light?: boolean }) {
   return <p className={`section-label${light ? " section-label--light" : ""}`}><span />{children}</p>;
 }
@@ -97,68 +89,6 @@ function PrimaryButton({ children, onClick, className = "", type = "button" }: {
     }}
     onPointerLeave={() => { x.set(0); y.set(0); }}
   >{children}</motion.button>;
-}
-
-function Header() {
-  const [servicesOpen, setServicesOpen] = useState(false);
-  const [active, setActive] = useState("home");
-  const [scrolled, setScrolled] = useState(false);
-  const menuRef = useRef<HTMLDialogElement>(null);
-  const { scrollY } = useScroll();
-  useMotionValueEvent(scrollY, "change", (latest) => setScrolled(latest > 28));
-
-  useEffect(() => {
-    const sections = [...document.querySelectorAll<HTMLElement>("main section[id]")];
-    const observer = new IntersectionObserver((entries) => {
-      const current = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-      if (current) setActive(current.target.id);
-    }, { rootMargin: "-30% 0px -55% 0px", threshold: [0, 0.2, 0.5, 0.8] });
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
-  }, []);
-
-  const openMenu = () => menuRef.current?.showModal();
-  const closeMenu = () => menuRef.current?.close();
-
-  return (
-    <header className={`site-header${scrolled ? " is-scrolled" : ""}`}>
-      <div className="header-inner wrap">
-        <BrandMark eager />
-        <nav className="desktop-nav" aria-label={site.navigationLabels.main}>
-          {site.navigation.map((item) => "children" in item ? (
-            <div className="nav-dropdown" key={item.href}>
-              <button className={`nav-link nav-link--dropdown${active === "services" ? " is-active" : ""}`} type="button" aria-expanded={servicesOpen} onClick={() => setServicesOpen((open) => !open)} onMouseEnter={() => setServicesOpen(true)}>
-                {active === "services" && <motion.span className="nav-active-pill" layoutId="nav-pill" transition={{ type: "spring", stiffness: 460, damping: 35 }} />}
-                <span>{item.label}</span><ChevronDown size={14} />
-              </button>
-              <AnimatePresence>
-                {servicesOpen && <motion.div className="dropdown-panel" initial={{ opacity: 0, y: 8, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 6, scale: 0.98 }} transition={{ duration: 0.18 }} onMouseLeave={() => setServicesOpen(false)}>
-                  {site.services.map((service) => <a href="#services" key={service.title} onClick={() => setServicesOpen(false)}>{service.title}<ArrowRight size={14} /></a>)}
-                </motion.div>}
-              </AnimatePresence>
-            </div>
-          ) : <a className={`nav-link${active === item.href.slice(1) ? " is-active" : ""}`} href={item.href} key={item.href}>
-            {active === item.href.slice(1) && <motion.span className="nav-active-pill" layoutId="nav-pill" transition={{ type: "spring", stiffness: 460, damping: 35 }} />}
-            <span>{item.label}</span>
-          </a>)}
-        </nav>
-        <div className="header-actions">
-          <a className="header-phone" href={phoneHref} onClick={trackCall}><Phone size={16} fill="currentColor" /><span>{site.phone}</span></a>
-          <a className="whatsapp-button" href={whatsappHref} target="_blank" rel="noreferrer" aria-label={site.accessibility.whatsapp} title={site.accessibility.whatsapp} onClick={trackWhatsApp}>
-            <WhatsAppIcon className="whatsapp-icon" />
-          </a>
-          <button className="menu-trigger" type="button" aria-label={site.accessibility.openMenu} onClick={openMenu}><Menu size={24} /></button>
-        </div>
-      </div>
-      <dialog ref={menuRef} className="mobile-menu-dialog">
-        <div className="mobile-menu-top"><BrandMark /><button className="icon-button" type="button" aria-label={site.accessibility.closeMenu} onClick={closeMenu}><X /></button></div>
-        <nav aria-label={site.navigationLabels.mobile} className="mobile-nav">
-          {site.navigation.map((item, index) => <motion.a href={item.href} key={item.href} onClick={closeMenu} initial={{ opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: index * 0.055, duration: 0.24 }}>{item.label}<ArrowRight size={17} /></motion.a>)}
-        </nav>
-        <a className="mobile-menu-call" href={phoneHref} onClick={trackCall}><Phone size={18} />{site.phone}</a>
-      </dialog>
-    </header>
-  );
 }
 
 function Hero({ onBook, heroRef }: { onBook: () => void; heroRef: RefObject<HTMLElement | null> }) {
@@ -228,7 +158,6 @@ function Offers({ onBook }: { onBook: (service: ServiceOption) => void }) {
             <h2>{site.offersIntro.title}</h2>
             <p>{site.offersIntro.description}</p>
           </div>
-          <a className="button button-outline button-small" href="#contact">{site.offersIntro.action}<ArrowRight size={17} /></a>
         </div>
         <div className="offer-grid">
           {site.offers.map((offer) => (
@@ -241,39 +170,6 @@ function Offers({ onBook }: { onBook: (service: ServiceOption) => void }) {
               </div>
             </article>
           ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-const serviceImageSources: Record<string, string> = {
-  ac: "/images/AC.png",
-  fridge: "/images/Refrigerator.png",
-  washer: "/images/Washing-Machine.png",
-  geyser: "/images/Geyser-EAS.png",
-};
-
-function ServiceArtwork({ icon }: { icon: string }) {
-  return <Image className="service-image" src={serviceImageSources[icon] ?? serviceImageSources.ac} fill sizes="(max-width: 600px) 100vw, (max-width: 900px) 50vw, 33vw" alt="" aria-hidden="true" />;
-}
-
-function Services() {
-  return (
-    <section className="content-section services-section" id="services">
-      <div className="wrap section-stack">
-        <div className="section-head">
-          <div className="section-intro">
-            <SectionLabel>{site.servicesIntro.eyebrow}</SectionLabel>
-            <h2>{site.servicesIntro.title}</h2>
-            <p>{site.servicesIntro.description}</p>
-          </div>
-        </div>
-        <div className="service-grid">
-          {site.services.map((service, index) => <a className={`service-card glass service-card--${index + 1}`} href="#contact" key={service.title}>
-            <div className={`service-art service-art--${service.icon}`}><ServiceArtwork icon={service.icon} /></div>
-            <div className="service-card-caption"><span><strong>{service.title}</strong><small>{service.description}</small></span><span className="service-arrow"><ArrowRight size={19} /></span></div>
-          </a>)}
         </div>
       </div>
     </section>
@@ -437,20 +333,6 @@ function FinalCTA({ onBook }: { onBook: () => void }) {
   );
 }
 
-function Footer() {
-  return (
-    <footer className="site-footer">
-      <div className="wrap footer-main">
-        <div className="footer-brand"><BrandMark footer /><p>{site.footer.description}</p><span className="footer-area"><MapPin size={15} />{site.area}</span></div>
-        <div className="footer-column"><h3>{site.footer.quickLinks}</h3>{site.navigation.filter((item) => !("children" in item)).slice(0, 5).map((item) => <a href={item.href} key={item.href}>{item.label}</a>)}</div>
-        <div className="footer-column"><h3>{site.footer.servicesTitle}</h3>{site.services.map((service) => <a href="#services" key={service.title}>{service.title}</a>)}</div>
-        <div className="footer-column footer-contact"><h3><a href="#coverage">{site.footer.contactTitle}</a></h3><a href={phoneHref} onClick={trackCall}><Phone size={16} />{site.phone}</a><a href={whatsappHref} target="_blank" rel="noreferrer" title={site.accessibility.whatsapp} onClick={trackWhatsApp}><WhatsAppIcon className="whatsapp-icon footer-chat" />WhatsApp</a><span><MapPin size={16} />{site.area}</span></div>
-      </div>
-      <div className="wrap footer-bottom"><span>© {new Date().getFullYear()} {site.footer.copyright}</span><span>{site.footer.serviceAreaLabel}: {site.area}</span></div>
-    </footer>
-  );
-}
-
 function BookingDialog({ onClose, initialService }: { onClose: () => void; initialService: ServiceOption | "" }) {
   const { motionTier } = useLenis();
   const prefersReducedMotion = motionTier !== "full";
@@ -607,13 +489,12 @@ export default function Landing() {
 
   return (
     <>
-      <Header />
-      <main id="main-content" ref={mainRef}>
+      <MainLayout mainRef={mainRef}>
         <LandingEffects scope={mainRef} />
         <Hero onBook={() => bookOnWhatsApp("hero_cta")} heroRef={heroRef} />
         <TrustStrip />
         <Offers onBook={bookOfferOnWhatsApp} />
-        <Services />
+        <ServicesSection />
         <ServiceMarquee />
         <Maintenance />
         <Process />
@@ -621,8 +502,7 @@ export default function Landing() {
         <FAQ />
         <ServiceCoverage />
         <FinalCTA onBook={() => bookOnWhatsApp("final_cta")} />
-      </main>
-      <Footer />
+      </MainLayout>
       <div className={`mobile-booking-bar${showStickyBooking ? " is-visible" : ""}`}>
         <PrimaryButton onClick={openBooking}>{site.hero.primaryAction}<ArrowRight size={17} /></PrimaryButton>
       </div>

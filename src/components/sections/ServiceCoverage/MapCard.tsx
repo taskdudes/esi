@@ -6,7 +6,7 @@ import { OFFICE } from "@/data/site";
 import { getMapEmbedUrl, getMapsOpenUrl } from "@/lib/maps";
 import { ScrollTrigger } from "@/lib/gsap";
 
-export function MapCard() {
+export function MapCard({ variant }: { variant?: "contact" }) {
   const cardRef = useRef<HTMLElement>(null);
   const [nearViewport, setNearViewport] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -51,10 +51,10 @@ export function MapCard() {
       <MapPin size={40} strokeWidth={1.5} />
       {failed && <span className="coverage-map-fallback-copy">Map preview unavailable</span>}
     </div>}
-    <a className="coverage-map-open" href={getMapsOpenUrl()} target="_blank" rel="noopener noreferrer">
+    {variant !== "contact" && <a className="coverage-map-open" href={getMapsOpenUrl()} target="_blank" rel="noopener noreferrer">
       Open in Maps <ArrowUpRight size={16} />
-    </a>
-    <figcaption className="coverage-map-caption"><MapPin size={14} />{OFFICE.locality}, {OFFICE.city}</figcaption>
-    {failed && <a className="coverage-map-fallback-action" href={getMapsOpenUrl()} target="_blank" rel="noopener noreferrer">View location in Google Maps <ArrowUpRight size={17} /></a>}
+    </a>}
+    {variant !== "contact" && <figcaption className="coverage-map-caption"><MapPin size={14} />{OFFICE.locality}, {OFFICE.city}</figcaption>}
+    {variant !== "contact" && failed && <a className="coverage-map-fallback-action" href={getMapsOpenUrl()} target="_blank" rel="noopener noreferrer">View location in Google Maps <ArrowUpRight size={17} /></a>}
   </figure>;
 }
